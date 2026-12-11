@@ -1,0 +1,4 @@
+env_name: antmaze-large-navigate-v0
+endpoint_distribution: gaussian
+discount: 0.995
+eval_temperature: 0.0

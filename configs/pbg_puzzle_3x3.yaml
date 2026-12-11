@@ -1,0 +1,11 @@
+env_name: puzzle-3x3-play-v0
+endpoint_distribution: gaussian
+horizon: 40
+actor_p:
+- 0.0
+- 0.5
+- 0.0
+- 0.5
+value_distance_weight_power: 0.5
+eval_num_candidates: 2
+eval_temperature: 0.25

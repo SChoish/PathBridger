@@ -1,0 +1,12 @@
+env_name: puzzle-4x4-play-v0
+endpoint_distribution: gaussian
+horizon: 40
+discount: 0.995
+actor_p:
+- 0.0
+- 0.5
+- 0.0
+- 0.5
+value_distance_weight_power: 2.0
+eval_num_candidates: 16
+eval_temperature: 0.5
