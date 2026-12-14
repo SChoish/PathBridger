@@ -177,6 +177,13 @@ function showPlan() {
   const scale = Math.min(320 / (xmax - xmin), 169 / (ymax - ymin));
   const project = ([x,y]) => [212 + (x - (xmax + xmin) / 2) * scale, 120 - (y - (ymax + ymin) / 2) * scale];
   const points = path.map(project);
+  // Use the rollout's wall cells in the same XY projection as the torso.
+  const walls = plans[task].walls || [];
+  $('#maze-walls').setAttribute('d', walls.map(([x,y,side]) => {
+    const size = side * scale;
+    return 'M' + project([x,y]) + 'h' + size + 'v' + size + 'h-' + size + 'Z';
+  }).join(''));
+
   const stroke = (id, list) => $(id).setAttribute('d', 'M' + list.join('L'));
   function position(node, [x,y], label = false) {
     node.setAttribute(label ? 'x' : 'cx', x);
@@ -184,7 +191,7 @@ function showPlan() {
     if (label) node.setAttribute('text-anchor','middle');
   }
   traceTask.value = task;
-  $('#projection').textContent = ant ? 'Torso position (XY).' : 'Gripper position (YZ).';
+  $('#projection').textContent = ant ? 'Torso position (XY). Shaded blocks are walls.' : 'Gripper position (YZ).';
   $('#trace-plan').textContent = 'Plan ' + plan + ' · Subgoal #' + String(candidate).padStart(2,'0');
   $('#plot-desc').textContent = item.name + '. ' + (ant ? 'Torso position in the XY plane.' : 'Gripper position in the YZ plane.') +
     ' The straight path and learned bridge share both endpoints. ' + item.caption;

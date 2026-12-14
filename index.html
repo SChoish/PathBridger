@@ -22,8 +22,8 @@
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" as="font" href="assets/inter-latin-wght-normal.woff2" crossorigin>
   <link rel="stylesheet" href="page.css?v=aaai27">
-  <script src="plans.js?v=aaai27" defer></script>
-  <script src="page.js?v=aaai27" defer></script>
+  <script src="plans.js?v=maze-walls" defer></script>
+  <script src="page.js?v=maze-walls" defer></script>
 </head>
 <body id="top">
   <header>
@@ -76,8 +76,14 @@
             <span>Cube Triple<small><span>Task 2 · </span>8 candidates</small></span>
           </button>
           <button data-task="antmaze-large-3" aria-pressed="false" aria-controls="film">
-            <svg viewBox="0 0 44 44" aria-hidden="true"><g fill="none" stroke="#5d7198" stroke-width="3.5" stroke-linejoin="round"><path d="M3 15V3h38v38H3V25h10V13h17v9h11M22 41V23m0 8h10"/></g>
-              <path d="M5 33h12V19q0-11 10-11h7" fill="none" stroke="#4376f5" stroke-width="2.5"/><circle cx="5" cy="33" r="4" fill="#3364e9"/><circle cx="34" cy="8" r="4" fill="#f77871"/></svg>
+            <svg viewBox="0 0 44 44" aria-hidden="true">
+              <path d="M2 2H42V42H2Z M2 24H8 M9 16H15V29 M10 34V42 M29 2V16H35 M42 24H29V28"
+                    fill="none" stroke="#5d7198" stroke-width="3.2" stroke-linejoin="round"/>
+              <path d="M9 9H19Q22 9 22 12V32Q22 35 25 35H35"
+                    fill="none" stroke="#3467ec" stroke-width="3"/>
+              <circle cx="9" cy="9" r="3.6" fill="#2657db"/>
+              <circle cx="35" cy="35" r="3.6" fill="#fa695d"/>
+            </svg>
             <span>AntMaze Large<small><span>Task 3 · </span>16 candidates</small></span>
           </button>
           <button data-task="puzzle-4x4" aria-pressed="false" aria-controls="film">
@@ -133,6 +139,7 @@
               <desc id="plot-desc"></desc>
               <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#273954"/></pattern></defs>
               <rect width="424" height="240" fill="url(#grid)"/>
+              <path id="maze-walls" fill="#39516d"/>
               <g fill="none" stroke-linecap="round" stroke-linejoin="round">
                 <path id="linear" stroke="#ff9487" stroke-width="2.4" stroke-dasharray="5 6"/>
                 <path id="learned" stroke="#b9a7ff" stroke-width="3"/>
