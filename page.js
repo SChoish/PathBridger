@@ -9,17 +9,12 @@ const cases = {
   'antmaze-large-3': {
     name: 'AntMaze Large', task: 3, seed: 0, k: 25, n: 16, t: 0.5, offset: -20 / 24,
     caption: 'The ant moves right along the upper corridor before turning down toward the lower half of the maze.',
-    note: 'The same checkpoint as Task 1 now faces a different start and goal. The marker in pink shows the final goal.'
+    note: 'The pink marker shows the goal. The plot follows the torso and adjusts its scale to keep the candidates in view.'
   },
-  'cube-double': {
-    name: 'Cube Double', task: 2, seed: 1, k: 40, n: 8, t: 0.25,
-    caption: 'The gripper lifts the blue cube and moves it across the table. The next plan starts from the actual gripper position.',
-    note: 'This episode uses the eight candidates from the archived evaluation. The current Cube Double preset uses two.'
-  },
-  'antmaze-large': {
-    name: 'AntMaze Large', task: 1, seed: 0, k: 25, n: 16, t: 0.5,
-    caption: 'Watch the ant turn the corner. Its first steps head up the corridor before the planned path bends to the right.',
-    note: 'The inset follows the torso. Its scale changes to keep the proposed subgoals in view.'
+  'puzzle-4x4': {
+    name: 'Puzzle 4×4', task: 3, seed: 0, k: 25, n: 32, t: 1, offset: 40 / 24,
+    caption: 'Watch the gripper dip below the dashed line to press a button. Eight presses turn the board into a checkerboard.',
+    note: 'Each press flips the button and its horizontal and vertical neighbors. White rings mark the buttons that just changed.'
   }
 };
 let task = 'cube-triple-8';

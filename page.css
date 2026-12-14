@@ -36,7 +36,7 @@ sup{font-size:.7em;margin-left:1px}
 .resources .primary:hover,#copy:hover{background:#1944b9;color:white}
 section{scroll-margin-top:24px}
 .switches{gap:12px;margin-bottom:15px}
-.tasks{display:grid;width:100%;grid-template-columns:repeat(4,1fr);gap:10px}
+.tasks{display:grid;width:100%;grid-template-columns:repeat(3,1fr);gap:10px}
 .tasks button{background:white;border:1px solid var(--line);border-radius:10px;padding:11px 4px;color:var(--ink);font-size:16px;font-weight:640;letter-spacing:-.02em}
 .tasks small{display:block;font-size:13px;font-weight:460;letter-spacing:0;color:var(--quiet);margin-top:4px}
 .tasks button:hover{border-color:#94adf6}
@@ -126,9 +126,10 @@ footer.wrap{margin-top:45px;padding:27px 0 44px;border-top:1px solid var(--line)
  .resources .primary span{display:none}
  .icon{height:15px;width:15px}
  .switches{flex-direction:column;gap:10px;margin-bottom:10px}
- .tasks{grid-template-columns:repeat(2,1fr);gap:7px}
- .tasks button{font-size:14px;padding:8px 2px}
- .tasks small{font-size:12px}
+ .tasks{gap:5px}
+ .tasks button{font-size:clamp(11.5px,3.5vw,14px);padding:9px 1px}
+ .tasks small{font-size:clamp(11px,3vw,12px)}
+ .tasks small span{display:none}
  .chapters{font-size:13px;justify-content:space-between;gap:4px 10px}
  .chapters span{display:none}
  .chapters a{margin:0 auto}
@@ -143,5 +144,5 @@ footer.wrap{margin-top:45px;padding:27px 0 44px;border-top:1px solid var(--line)
  #copy{font-size:13px;padding:9px 10px}
  pre{padding:16px;font-size:12px}
 }
-@media(max-width:365px){.resources .icon{display:none}.tasks{gap:10px}.authors{column-gap:7px}}
+@media(max-width:365px){.resources .icon{display:none}.authors{column-gap:7px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
