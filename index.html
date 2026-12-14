@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PathBridger | Subgoal Bridges for Offline Goal-Conditioned Reinforcement Learning</title>
+  <meta name="description" content="PathBridger builds a path of states toward a subgoal and converts the first five transitions into actions. Explore the method and OGBench experiments from Hanyang University.">
+  <meta name="citation_title" content="PathBridger: Subgoal Bridges for Offline Goal-Conditioned Reinforcement Learning">
+  <meta name="citation_author" content="Choi, Soohyun">
+  <meta name="citation_author" content="Cho, Seonvin">
+  <meta name="citation_author" content="Hong, Songnam">
+  <meta name="citation_arxiv_id" content="2608.29061">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" as="font" href="assets/inter-latin-wght-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="page.css">
+  <script src="page.js" defer></script>
+</head>
+<body id="top">
+  <header>
+    <nav aria-label="Project">
+      <a class="brand" href="#top" aria-label="PathBridger home"><img src="assets/mark.svg" alt="" width="35" height="34">PathBridger</a>
+      <div class="links"><a href="#demo">Demos</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a></div>
+    </nav>
+  </header>
+  <main>
+    <div class="hero">
+      <svg class="paths" aria-hidden="true" viewBox="0 0 1500 400" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="fade"><stop stop-color="#5783ff"/><stop offset=".29" stop-color="#96acfc" stop-opacity="0"/><stop offset=".71" stop-color="#96acfc" stop-opacity="0"/><stop offset="1" stop-color="#5783ff"/></linearGradient>
+        </defs>
+        <g id="curves" fill="none" stroke="url(#fade)"></g>
+      </svg>
+      <h1>Path<span>Bridger</span><small>Subgoal Bridges for Offline <span class="term">Goal-Conditioned</span> Reinforcement&nbsp;Learning</small></h1>
+      <div class="authors"><span>Soohyun Choi<sup>*</sup></span> <span>Seonvin Cho<sup>*</sup></span> <span>Songnam Hong</span></div>
+      <p class="affiliation">Department of Electronic Engineering, Hanyang University</p>
+      <p class="equal">* Equal contribution</p>
+      <div class="resources">
+        <a class="primary" href="PB_Arxiv.pdf">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H5V2zM14 2v6h5M9 12h6m-6 4h6"/></svg>Paper <span>PDF</span>
+        </a>
+        <a href="https://arxiv.org/abs/2608.29061">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>arXiv
+        </a>
+        <a href="https://github.com/SChoish/PathBridger">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3 10 21"/></svg>Code
+        </a>
+        <a href="#citation">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5C5 5 3 9 3 13v6h7v-7H6q0-3 4-4zm11 0c-5 0-7 4-7 8v6h7v-7h-4q0-3 4-4z"/></svg>BibTeX
+        </a>
+      </div>
+    </div>
+    <section id="demo" class="wrap" aria-label="Policy demonstrations">
+      <div class="switches" hidden>
+        <div class="tasks" role="group" aria-label="Environment">
+          <button data-task="cube-triple" aria-pressed="true">Cube Triple</button>
+          <button data-task="cube-double" aria-pressed="false">Cube Double</button>
+          <button data-task="antmaze-large" aria-pressed="false">AntMaze Large</button>
+        </div>
+        <div class="variants" role="group" aria-label="Cube Triple sampling settings">
+          <button data-n="8" aria-pressed="true">8 candidates · demo</button>
+          <button data-n="1" aria-pressed="false">1 candidate · default</button>
+        </div>
+      </div>
+      <figure>
+        <div class="screen">
+          <video id="film" controls playsinline muted preload="none" width="1600" height="900" poster="assets/rollouts/cube-triple-8.png" src="assets/rollouts/cube-triple-8.mp4" aria-label="Cube Triple, eight candidates" aria-describedby="demo-caption"></video>
+          <button id="start" hidden><span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M2 1v12l11-6z"/></svg>Play demo</span></button>
+        </div>
+        <div class="chapters" hidden>
+          <span>Jump to</span>
+          <button data-time="4">Subgoal</button>
+          <button data-time="8.3">Bridge</button>
+          <button data-time="10.94">Execution</button>
+          <button data-time="14.3">Rollout</button>
+          <a id="direct" href="assets/rollouts/cube-triple-8.mp4" download>Download MP4 ↓</a>
+        </div>
+        <figcaption id="demo-caption" aria-live="polite">
+          <p id="takeaway">The gripper lifts the red cube before moving it across the table. The dashed line connects the same endpoints directly.</p>
+          <p id="setup">Cube Triple · Task 2 · PBF · Seed 0 · 1M updates · K = 40 · N = 8 · T = 0.25</p>
+          <p id="sampling">This demonstration uses eight candidates to show how the policy ranks subgoals. The default Cube Triple policy proposes one.</p>
+        </figcaption>
+        <noscript>
+          <p>More rollouts &nbsp; <a href="assets/rollouts/cube-triple-1.mp4">Cube Triple (default)</a> · <a href="assets/rollouts/cube-double.mp4">Cube Double</a> · <a href="assets/rollouts/antmaze-large.mp4">AntMaze Large</a></p>
+        </noscript>
+      </figure>
+    </section>
+    <section id="method" class="wrap article">
+      <div class="eyebrow">Method</div>
+      <h2>How does an agent reach a subgoal?</h2>
+      <p class="lead">A subgoal tells a robot where to go. To move a cube across a table, the robot also needs to know when to lift it and when to lower it. PathBridger learns that motion as a sequence of states from offline trajectories.</p>
+      <ol class="steps">
+        <li><h3>Select a subgoal</h3><p>The policy proposes states <i>K</i> steps ahead. It ranks each candidate <i>z</i> by how easy it is to reach from the current state <i>s</i> and how well it leads to the final goal <i>g</i>.</p>
+          <div class="equation">V(s, z) × V(z, g)</div></li>
+        <li><h3>Build a bridge</h3><p>Starting from a straight path, a network adjusts the intermediate states while keeping both endpoints fixed. The predicted path can curve around a corner or rise above a table.</p></li>
+        <li><h3>Act and replan</h3><p>An inverse dynamics model converts each of the first five state transitions into an action. After the agent takes those actions, it observes its new state and plans again.</p></li>
+      </ol>
+      <p class="variant-note"><b>PathBridger-Flow (PBF)</b> proposes subgoals with a rectified flow. <b>PathBridger-Gaussian (PBG)</b> uses a diagonal Gaussian. Both use the same bridge and action decoding procedure.</p>
+      <details>
+        <summary>Policy architecture <span>Figure 1</span></summary>
+        <a class="diagram" href="assets/bridge-policy.jpg"><img src="assets/bridge-policy.jpg" width="3309" height="1915" loading="lazy" alt="The current state and goal feed a subgoal estimator. A bridge connects the current state to that subgoal, and inverse dynamics maps its prefix to an action sequence."></a>
+      </details>
+      <details>
+        <summary>How to read the rollouts</summary>
+        <p>The videos show selected successful PBF episodes. We project the gripper position onto the YZ plane for Cube and the torso position onto the XY plane for AntMaze. Scoring uses the full state. Candidates can overlap in the projection.</p>
+        <p>The coral dashed line is a geometric reference. The policy uses the learned bridge, shown in purple with the first five transitions in mint. Gold traces the observed motion. The rest of the prediction can change when the agent replans.</p>
+        <p>The two Cube Triple videos use the same checkpoint, initial state and goal. Each runs its own policy rollout. With multiple candidates, bars show scores relative to the best score in that decision. With one candidate, the graph shows gripper height.</p>
+      </details>
+    </section>
+    <section class="wrap article" id="results">
+      <div class="eyebrow">Results</div>
+      <h2>Eight tasks on state-based OGBench</h2>
+      <p class="lead">PBF reached <strong>82.9%</strong> mean success across eight tasks, 10.6 percentage points above DQC. Its largest gains over DQC came on Cube Double and Cube Triple. DQC led on both Puzzle tasks and Scene.</p>
+      <div id="chart" hidden>
+        <div class="chart-head">
+          <h3>Success rate (%)</h3>
+          <select id="metric" aria-label="Select an OGBench task">
+            <option>Average across 8 tasks</option>
+            <option>AntMaze Medium</option><option>AntMaze Large</option>
+            <option>Cube Single</option><option>Cube Double</option><option>Cube Triple</option>
+            <option>Puzzle 3×3</option><option>Puzzle 4×4</option><option>Scene Play</option>
+          </select>
+        </div>
+        <div id="bars" aria-live="polite" aria-atomic="true"></div>
+        <p class="small" id="units"></p>
+      </div>
+      <p class="small">Each task score averages four seeds. Each seed averages the 800k, 900k and 1M checkpoints. <a href="PB_Arxiv.pdf#page=6">Table 1</a> reports the complete comparison. See the <a href="https://github.com/SChoish/PathBridger/blob/main/experiments/README.md">experiment guide</a> for the evaluation settings.</p>
+      <h3 class="question">How much does the bridge contribute?</h3>
+      <p>HTVL passes the selected endpoint directly to a low-level actor. With flow proposals, replacing that actor with the bridge and inverse dynamics increased average success from <b>51.8% to 82.9%</b>. With Gaussian proposals, the corresponding scores were <b>46.2% and 60.7%</b>.</p>
+      <h3 class="question">Where does subgoal selection still struggle?</h3>
+      <p>On Puzzle, PBG reached <b>98.7%</b> success on both board sizes when given the correct next board state as its subgoal. When it received that same state as a goal and had to choose its own subgoal, success fell to 40.0% on 3×3 and 52.0% on 4×4. This separate diagnostic used two seeds. <a href="PB_Arxiv.pdf#page=7">See Table 3.</a></p>
+    </section>
+    <section class="wrap article" id="citation">
+      <div class="eyebrow">Citation</div>
+      <div class="cite-head"><h2>BibTeX</h2><div><a download href="PathBridger.bib">Download .bib</a><button id="copy" hidden>Copy BibTeX</button></div></div>
+      <pre><code id="bib">@article{choi2026pathbridger,
+  title   = {PathBridger: Subgoal Bridges for Offline Goal-Conditioned Reinforcement Learning},
+  author  = {Choi, Soohyun and Cho, Seonvin and Hong, Songnam},
+  journal = {arXiv preprint arXiv:2608.29061},
+  year    = {2026}
+}</code></pre>
+      <span role="status" id="status"></span>
+    </section>
+  </main>
+  <footer class="wrap"><span>Hanyang University</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
