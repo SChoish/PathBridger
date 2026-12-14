@@ -21,15 +21,15 @@
   <meta name="citation_arxiv_id" content="2608.29061">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" as="font" href="assets/inter-latin-wght-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="page.css?v=aaai27">
-  <script src="plans.js?v=maze-walls" defer></script>
-  <script src="page.js?v=maze-walls" defer></script>
+  <link rel="stylesheet" href="page.css?v=sync1">
+  <script src="plans.js?v=sync1" defer></script>
+  <script src="page.js?v=sync1" defer></script>
 </head>
 <body id="top">
   <header>
     <nav aria-label="Project">
       <a class="brand" href="#top" aria-label="PathBridger home"><img src="assets/mark.svg" alt="" width="35" height="34">PathBridger</a>
-      <div class="links"><a href="#demo">Demos</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a></div>
+      <div class="links"><a href="#demo">Demos</a><a href="#explorer" id="nav-explorer" hidden>Explorer</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a></div>
     </nav>
   </header>
   <main>
@@ -107,7 +107,7 @@
         </div>
         <figcaption id="demo-caption" aria-live="polite">
           <p id="takeaway">The gripper lifts the red cube before moving it across the table. The dashed line connects the same endpoints directly.</p>
-          <div class="demo-links" hidden><a href="#method" id="inspect">Inspect this bridge ↓</a><a href="#results" id="task-results">Task results ↓</a></div>
+          <div class="demo-links" hidden><a href="#explorer" id="inspect">Explore synced paths ↓</a><a href="#results" id="task-results">Task results ↓</a></div>
           <p id="setup">Cube Triple · Task 2 · PathBridger-Flow (PBF) · Seed 0 · 1M updates · K = 40 · N = 8 · T = 0.25</p>
           <p id="sampling">This example uses eight candidates to show how the policy ranks them. The default Cube Triple configuration proposes one.</p>
         </figcaption>
@@ -127,36 +127,57 @@
       <h2>What happens between two states?</h2>
       <p class="lead">A subgoal can tell a robot where to put a cube. Moving it there may require lifting it first. PathBridger learns the intermediate motion from recorded trajectories.</p>
       <div class="walkthrough">
+        <div id="explorer" hidden>
+          <div class="trace-head">
+            <select id="trace-task" aria-label="Choose a rollout for both views"></select>
+            <span id="trace-plan"></span>
+          </div>
+          <div class="sync-pair">
+            <div class="camera">
+              <canvas id="scene" width="824" height="618" role="img" aria-label="Environment view from the same video frame"></canvas>
+              <span id="phase"></span>
+            </div>
+            <div class="trace-plot">
+              <svg viewBox="0 0 424 240" id="plot" role="img" aria-labelledby="plot-desc">
+                <desc id="plot-desc"></desc>
+                <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#273954"/></pattern></defs>
+                <rect width="424" height="240" fill="url(#grid)"/>
+                <path id="maze-walls" fill="#39516d"/>
+                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path id="linear" stroke="#ff9487" stroke-width="2.4" stroke-dasharray="5 6"/>
+                  <path id="learned" stroke="#b9a7ff" stroke-width="3"/>
+                  <path id="prefix" stroke="#2cebc5" stroke-width="4"/>
+                  <path id="separation" stroke="#f1f6ff" stroke-dasharray="2 4" stroke-width="1.6"/>
+                </g>
+                <g id="proposals" fill="#132640" stroke="#8ebeff" stroke-width="1.8"></g>
+                <g id="samples"></g>
+                <path id="observed" fill="none" stroke="#ffba4f" stroke-width="3" stroke-linejoin="round"/>
+                <circle id="actual" r="4.7" fill="#ffba4f" stroke="#132640" stroke-width="1.5"/>
+                <circle id="origin" r="4.5" fill="white"/>
+                <circle id="endpoint" r="7" stroke="#2cebc5" fill="#132640" stroke-width="2.6"/>
+                <circle id="reference" r="5" fill="#ff9487" stroke="#11223b" stroke-width="2"/>
+                <circle id="prediction" r="6" stroke="white" stroke-width="2.5"/>
+              </svg>
+              <div class="legend"><span>Linear</span><span>Bridge</span><span>First 5</span><span>Actual</span></div>
+              <label for="step"><span>Plan step <output id="current" for="step"></output></span><span id="distance"></span></label>
+              <input id="step" type="range" min="0" max="40" value="5" step="1" aria-describedby="trace-hint">
+            </div>
+          </div>
+          <div class="transport">
+            <button id="toggle" aria-label="Play" title="Play" aria-controls="film">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3L17 10 5 17Z"/></svg>
+            </button>
+            <input id="timeline" type="range" min="0" step="1" aria-label="Video frame for both views">
+            <output id="clock" for="timeline"></output>
+            <button id="replay" aria-controls="film">Replay decision</button>
+          </div>
+          <p id="trace-hint"><span id="projection"></span> Scrub the timeline to move both views. Select a point on the bridge or drag the plan slider to compare paths. Beyond the executed steps, the scene freezes and the ring marks a prediction.</p>
+        </div>
         <ol class="steps">
           <li><h3>Select a subgoal</h3><p>The policy samples candidates <i>z</i> for the state <i>K</i> steps ahead. It picks the one that maximizes <span class="equation">V(s, z) × V(z, g)</span>. The two values measure how readily the agent can reach <i>z</i> from <i>s</i> and then reach the goal <i>g</i> from <i>z</i>.</p></li>
           <li><h3>Build a bridge</h3><p>A network predicts how to adjust each point on a straight path. Both endpoints stay fixed. Training uses the first five transitions of each recorded segment to supervise the bridge.</p></li>
           <li><h3>Act and replan</h3><p>An inverse dynamics model maps each of the first five predicted transitions to an action. After executing those actions, the agent plans again from its observed state.</p></li>
         </ol>
-        <div id="explorer" hidden>
-          <div class="trace-head"><select id="trace-task" aria-label="Choose an example for the plot and video"></select><span id="trace-plan"></span></div>
-          <div class="trace-plot">
-            <svg viewBox="0 0 424 240" id="plot" role="img" aria-labelledby="plot-desc">
-              <desc id="plot-desc"></desc>
-              <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#273954"/></pattern></defs>
-              <rect width="424" height="240" fill="url(#grid)"/>
-              <path id="maze-walls" fill="#39516d"/>
-              <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <path id="linear" stroke="#ff9487" stroke-width="2.4" stroke-dasharray="5 6"/>
-                <path id="learned" stroke="#b9a7ff" stroke-width="3"/>
-                <path id="prefix" stroke="#2cebc5" stroke-width="4"/>
-                <path id="separation" stroke="#f1f6ff" stroke-dasharray="2 4" stroke-width="1.6"/>
-              </g>
-              <g id="samples"></g>
-              <g fill="white" font-size="14" font-weight="560"><text id="origin">Start</text><text id="endpoint">Subgoal</text></g>
-              <circle id="reference" r="5" fill="#ff9487" stroke="#11223b" stroke-width="2"/>
-              <circle id="prediction" r="6" stroke="white" stroke-width="2.5"/>
-            </svg>
-            <div class="legend"><span>Linear</span><span>Bridge</span><span>First 5</span></div>
-          </div>
-          <label for="step"><span>Step <output id="current" for="step"></output></span><span id="distance"></span></label>
-          <input id="step" type="range" min="0" max="40" value="5" step="1" aria-describedby="trace-hint">
-          <p id="trace-hint"><span id="projection"></span> Drag to compare the two paths at the same step. The gap measures distance in this view.</p>
-        </div>
       </div>
       <p class="variant-note"><b>PathBridger-Flow (PBF)</b> proposes subgoals with a rectified flow. <b>PathBridger-Gaussian (PBG)</b> uses a diagonal Gaussian. Both use the same bridge and action decoding procedure.</p>
       <details>

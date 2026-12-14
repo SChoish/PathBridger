@@ -19,14 +19,18 @@ const cases = {
 };
 let task = 'cube-triple-8';
 const start = $('#start');
-let localVideo;
+let localVideo, fallback;
 let requestId = 0;
 function showPoster() {
   film.controls = false;
   start.hidden = false;
 }
 showPoster();
-async function playAt(time) {
+async function playAt(time, autoplay=true, planStep=null) {
+  if (!autoplay) film.pause();
+  inspection = planStep;
+  inspectionFrame = Math.floor(time*FPS);
+  currentRun = null;
   const id = ++requestId;
   start.hidden = true;
   film.controls = true;
@@ -45,16 +49,22 @@ async function playAt(time) {
       if (id !== requestId) return;
       // A basic local HTTP server may serve the whole MP4 without byte ranges.
       if (/^https?:/.test(film.src) && (!film.seekable.length || !film.seekable.end(0))) {
-        const response = await fetch(film.src);
-        if (!response.ok) throw new Error('Video unavailable');
-        const data = await response.blob();
+        fallback ??= fetch(film.src).then(response => {
+          if (!response.ok) throw new Error('Video unavailable');
+          return response.blob();
+        });
+        const data = await fallback;
         if (id !== requestId) return;
         localVideo = URL.createObjectURL(data);
         film.src = localVideo;
       }
-      film.currentTime = time;
+      // Moving along the unexecuted forecast reuses a single decoded frame.
+      if (autoplay || film.seeking || frameAtTime() !== inspectionFrame || film.readyState < 2) {
+        film.currentTime = time;
+      }
     }
-    await film.play();
+    if (autoplay) await film.play();
+    else if (!film.seeking && film.readyState>=2) renderFrame(frameAtTime());
   } catch {
     if (id === requestId) film.focus();
   }
@@ -68,7 +78,7 @@ function switchFilm() {
   requestId++;
   film.pause();
   if (localVideo) URL.revokeObjectURL(localVideo);
-  localVideo = null;
+  localVideo = fallback = null;
   film.preload = 'none';
   film.poster = path + '.png';
   film.src = path + '.mp4';
@@ -78,9 +88,9 @@ function switchFilm() {
   $('#setup').textContent = item.name + ' · Task ' + item.task + ' · PathBridger-Flow (PBF) · Seed ' + item.seed +
     ' · 1M updates · K = ' + item.k + ' · N = ' + item.n + ' · T = ' + item.t;
   $('#sampling').textContent = item.note;
-  showPlan();
+  showPoster();
+  prepareTrace();
   if (resume) playAt(0);
-  else showPoster();
 }
 $('.switches').hidden = false;
 $('.chapters').hidden = false;
@@ -152,88 +162,238 @@ $('#copy').addEventListener('click', async () => {
   }
 });
 
-// The slider compares two predictions at the same step (paper, Eq. 21).
-// The dashed segment has a nonuniform time schedule, alpha = (i/K)^0.8.
-const step = $('#step');
-const traceTask = $('#trace-task');
+// One player supplies the pixels and the clock for both views. Each run marks
+// a change of plan, action or annotation in the edited 24 fps video.
+const FPS = 24;
+const step = $('#step'), timeline = $('#timeline'), toggle = $('#toggle');
+const traceTask = $('#trace-task'), scene = $('#scene').getContext('2d');
+const phases = {intro:'Plan', sample:'Sample candidates', select:'Select subgoal',
+  build:'Build bridge', act:'Execute', goal:'Goal reached'};
+let frameIndex, poster, currentRun, currentFrame, inspection, inspectionFrame, view, callback;
 for (const [key,item] of Object.entries(cases)) {
   traceTask.add(new Option(item.name,key));
 }
 traceTask.addEventListener('change', () => {
   task = traceTask.value;
-  film.pause();
-  history.replaceState(null, '', '#method');
+  history.replaceState(null, '', '#explorer');
   switchFilm();
 });
-function showPlan() {
+function prepareTrace() {
   if (typeof plans === 'undefined') return;
-  const {path, plan, candidate} = plans[task];
-  const item = cases[task];
-  const ant = task === 'antmaze-large-3';
-  const k = path.length - 1;
-  const xs = path.map(p => p[0]), ys = path.map(p => p[1]);
-  const xmin = Math.min(...xs), xmax = Math.max(...xs);
-  const ymin = Math.min(...ys), ymax = Math.max(...ys);
-  const scale = Math.min(320 / (xmax - xmin), 169 / (ymax - ymin));
-  const project = ([x,y]) => [212 + (x - (xmax + xmin) / 2) * scale, 120 - (y - (ymax + ymin) / 2) * scale];
-  const points = path.map(project);
-  // Use the rollout's wall cells in the same XY projection as the torso.
-  const walls = plans[task].walls || [];
-  $('#maze-walls').setAttribute('d', walls.map(([x,y,side]) => {
-    const size = side * scale;
-    return 'M' + project([x,y]) + 'h' + size + 'v' + size + 'h-' + size + 'Z';
-  }).join(''));
-
-  const stroke = (id, list) => $(id).setAttribute('d', 'M' + list.join('L'));
-  function position(node, [x,y], label = false) {
-    node.setAttribute(label ? 'x' : 'cx', x);
-    node.setAttribute(label ? 'y' : 'cy', label ? y + (y < 120 ? -14 : 24) : y);
-    if (label) node.setAttribute('text-anchor','middle');
-  }
+  const data = plans[task];
+  inspection = view = currentRun = null;
+  currentFrame = -1;
+  updatePlayButton();
+  frameIndex = new Array(data.frames);
+  data.runs.forEach((run,i) => frameIndex.fill(run,run[0],data.runs[i+1]?.[0] ?? data.frames));
+  timeline.max = data.frames-1;
+  step.max = cases[task].k;
   traceTask.value = task;
-  $('#projection').textContent = ant ? 'Torso position (XY). Shaded blocks are walls.' : 'Gripper position (YZ).';
-  $('#trace-plan').textContent = 'Plan ' + plan + ' · Subgoal #' + String(candidate).padStart(2,'0');
-  $('#plot-desc').textContent = item.name + '. ' + (ant ? 'Torso position in the XY plane.' : 'Gripper position in the YZ plane.') +
-    ' The straight path and learned bridge share both endpoints. ' + item.caption;
-  stroke('#linear', [points[0],points[k]]);
-  stroke('#learned', points);
-  stroke('#prefix', points.slice(0,6));
-  // Keep the label to the left of the descending gripper on Puzzle.
-  const [x0,y0] = points[0];
-  position($('#origin'), task === 'puzzle-4x4' ? [x0-44,y0] : points[0], true);
-  position($('#endpoint'), points[k], true);
-  $('#samples').replaceChildren(...points.map((p,i) => {
-    const dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
-    dot.setAttribute('r', i === 0 || i === k ? 5 : i <= 5 ? 3 : 2.2);
-    dot.setAttribute('fill', i === 0 || i === k ? 'white' : i <= 5 ? '#2cebc5' : '#b9a7ff');
-    position(dot, p);
-    return dot;
-  }));
-  step.max = k;
-  step.value = 5;
-  step.oninput = () => {
-    const i = Number(step.value);
-    const ref = path[0].map((v,j) => v + (path[k][j] - v) * (i / k) ** 0.8);
-    const delta = Math.hypot(ref[0] - path[i][0],ref[1] - path[i][1]);
-    const distance = delta.toFixed(ant ? 2 : 1) + (ant ? ' maze units' : ' cm') + ' apart';
-    stroke('#separation', [points[i],project(ref)]);
-    position($('#reference'),project(ref));
-    position($('#prediction'),points[i]);
-    $('#prediction').setAttribute('fill',i <= 5 ? '#2cebc5' : '#b9a7ff');
-    $('#current').textContent = i + ' / ' + k;
-    $('#distance').textContent = distance;
-    step.setAttribute('aria-valuetext','Step ' + i + ' of ' + k + ', ' + distance);
-  };
-  step.oninput();
+  $('#projection').textContent = task === 'antmaze-large-3' ?
+    'Torso position (XY). Shaded blocks are walls.' : 'Gripper position (YZ).';
   $('#explorer').hidden = false;
+  $('#nav-explorer').hidden = false;
   $('.demo-links').hidden = false;
-  $('#task-results').textContent = item.name + ' results ↓';
+  $('#task-results').textContent = cases[task].name + ' results ↓';
+  const image = poster = new Image();
+  const preview = data.runs.find(([,j,h]) => j === data.focus && h === 5)[0];
+  image.onload = () => {
+    if (image === poster && !start.hidden) drawScene(image);
+  };
+  image.src = film.poster;
+  scene.clearRect(0,0,824,618);
+  renderFrame(preview,false);
 }
+
+function dot(node,[x,y]) {
+  node.setAttribute('cx',x);
+  node.setAttribute('cy',y);
+}
+function stroke(id,points) {
+  $(id).setAttribute('d',points.length ? 'M'+points.join('L') : '');
+}
+function circles(id,positions,radius) {
+  $(id).replaceChildren(...positions.map((p,i) => {
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot(c,p);
+    c.setAttribute('r',radius);
+    if (id === '#samples') c.setAttribute('fill',i <= 5 ? '#2cebc5' : '#b9a7ff');
+    return c;
+  }));
+}
+function planView(j) {
+  const data = plans[task];
+  const {path,candidates,candidate,pixels} = data.decisions[j];
+  const ant = !!data.walls;
+  // Keep gripper coordinates fixed. Pan the maze view along the corridor.
+  let [cx,cy,scale] = task === 'puzzle-4x4' ? [-5,18,8] : [0,15.5,7.1];
+  if (ant) {
+    const nearby = data.decisions.slice(Math.max(0,j-1),j+2).flatMap(d => [...d.path,...d.candidates]);
+    const xs = nearby.map(p=>p[0]), ys = nearby.map(p=>p[1]);
+    const left = Math.min(...xs), right = Math.max(...xs);
+    const bottom = Math.min(...ys), top = Math.max(...ys);
+    cx = (left+right)/2;
+    cy = (bottom+top)/2;
+    scale = Math.min(376/(right-left),206/(top-bottom),64);
+  }
+  const project = ([x,y]) => [212+(x-cx)*scale,120-(y-cy)*scale];
+  const points = path.map(project);
+  const walls = (data.walls || []).map(([x,y,side]) => {
+    const size = side*scale;
+    return 'M'+project([x,y])+'h'+size+'v'+size+'h-'+size+'Z';
+  });
+  $('#maze-walls').setAttribute('d',walls.join(''));
+  dot($('#origin'),points[0]);
+  dot($('#endpoint'),points.at(-1));
+  circles('#proposals',candidates.map(project),4);
+  const observed = data.observed.slice(5*j,5*j+6).map(project);
+  return {j,points,project,path,observed,ant,candidate,pixels};
+}
+function drawScene(source) {
+  // This rectangle is the MuJoCo panel in the original 1600 × 900 frame.
+  scene.drawImage(source,42,149,824,618,0,0,824,618);
+  if (inspection !== null && view) {
+    const [x,y] = view.pixels[inspection];
+    scene.beginPath();
+    scene.arc(x,y,13,0,2*Math.PI);
+    scene.strokeStyle = '#0c1935';
+    scene.lineWidth = 7;
+    scene.stroke();
+    scene.strokeStyle = inspection <= 5 ? '#2cebc5' : '#c5adff';
+    scene.lineWidth = 4;
+    scene.stroke();
+  }
+}
+function drawPlot(run) {
+  const [,j,h,phase,shown] = run;
+  if (view?.j !== j) view = planView(j);
+  const {points,project,path,observed,ant,candidate} = view;
+  const k = path.length-1;
+  const i = inspection ?? shown;
+  const selected = phase !== 'sample';
+  const visible = phase === 'build' ? shown : phase === 'select' || !selected ? 0 : k;
+  const preview = inspection !== null && inspection !== h;
+  $('#phase').textContent = preview ? 'Prediction · scene paused' : phases[phase] +
+    (phase === 'act' ? ' · '+h+'/5' : '');
+  $('#trace-plan').textContent = 'Plan '+(j+1)+' · '+(selected ?
+    'Subgoal #'+String(candidate).padStart(2,'0') : cases[task].n+' candidates');
+  $('#plot-desc').textContent = cases[task].name+'. '+$('#trace-plan').textContent+'. '+$('#phase').textContent;
+  $('#endpoint').style.display = selected ? '' : 'none';
+  stroke('#linear',selected ? [points[0],points[k]] : []);
+  stroke('#learned',points.slice(0,visible+1));
+  stroke('#prefix',points.slice(0,Math.min(visible,5)+1));
+  if (view.visible !== visible) {
+    circles('#samples',points.slice(0,visible+1),2.1);
+    view.visible = visible;
+  }
+  stroke('#observed',observed.slice(0,h+1));
+  dot($('#actual'),observed[h]);
+  $('#actual').style.display = h ? '' : 'none';
+  // Eq. 21 uses a nonuniform time schedule even on the straight path.
+  const ref = path[0].map((v,a) => v+(path[k][a]-v)*(i/k)**0.8);
+  const gap = Math.hypot(ref[0]-path[i][0],ref[1]-path[i][1]);
+  const distance = gap.toFixed(ant ? 2 : 1)+(ant ? ' maze units' : ' cm')+' apart';
+  stroke('#separation',[points[i],project(ref)]);
+  dot($('#reference'),project(ref));
+  dot($('#prediction'),points[i]);
+  $('#prediction').setAttribute('fill',i<=5 ? '#2cebc5' : '#b9a7ff');
+  step.value = i;
+  $('#current').textContent = i+' / '+k;
+  $('#distance').textContent = distance;
+  step.setAttribute('aria-valuetext','Plan step '+i+' of '+k+', '+distance);
+}
+function renderFrame(frame, paint=true) {
+  if (!frameIndex) return;
+  const f = Math.max(0,Math.min(frame,frameIndex.length-1));
+  const run = frameIndex[f];
+  if (run !== currentRun) drawPlot(run);
+  currentFrame = f;
+  currentRun = run;
+  if (paint && film.readyState >= 2) drawScene(film);
+  timeline.value = f;
+  $('#clock').textContent = (f/FPS).toFixed(1)+' / '+(frameIndex.length/FPS).toFixed(1)+' s';
+  timeline.setAttribute('aria-valuetext','Frame '+(f+1)+' of '+frameIndex.length);
+}
+function frameAtTime() {
+  return Math.floor(film.currentTime*FPS+0.0001);
+}
+function stopFollowing() {
+  if (callback === undefined) return;
+  if (film.cancelVideoFrameCallback) film.cancelVideoFrameCallback(callback);
+  else cancelAnimationFrame(callback);
+  callback = undefined;
+}
+function follow() {
+  if (film.paused || !frameIndex || callback !== undefined) return;
+  const tick = (_,metadata) => {
+    callback = undefined;
+    if (film.paused) return;
+    if (!film.seeking) renderFrame(metadata ? Math.round(metadata.mediaTime*FPS) : frameAtTime());
+    follow();
+  };
+  callback = film.requestVideoFrameCallback ? film.requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
+}
+function updatePlayButton() {
+  const label = film.paused ? 'Play' : 'Pause';
+  toggle.title = label;
+  toggle.setAttribute('aria-label',label);
+  toggle.querySelector('path').setAttribute('d',film.paused ? 'M5 3L17 10 5 17Z' : 'M4 3H8V17H4ZM12 3H16V17H12Z');
+}
+film.addEventListener('play', () => {
+  inspection = currentRun = null;
+  updatePlayButton();
+  follow();
+});
+film.addEventListener('pause', () => {
+  stopFollowing();
+  updatePlayButton();
+  if (!film.seeking && start.hidden && inspection === null) renderFrame(frameAtTime());
+});
+film.addEventListener('seeked', () => {
+  if (!start.hidden || film.seeking) return;
+  // Drop a held prediction when the native video controls seek elsewhere.
+  if (inspection !== null && frameAtTime() !== inspectionFrame) {
+    inspection = currentRun = null;
+  }
+  renderFrame(frameAtTime());
+});
+film.addEventListener('ended', () => { if (frameIndex) renderFrame(frameIndex.length-1); });
+toggle.addEventListener('click', () => {
+  if (!film.paused) film.pause();
+  else if (!start.hidden) playAt((currentFrame+0.25)/FPS);
+  else if (film.ended) playAt(0);
+  else film.play().catch(()=>film.focus());
+});
+$('#replay').addEventListener('click', () => {
+  const focus = plans[task].runs.find(run => run[3] === 'sample');
+  playAt(focus[0]/FPS);
+});
+timeline.addEventListener('input', () => {
+  playAt((Number(timeline.value)+0.25)/FPS,false);
+});
+step.addEventListener('input', () => {
+  const i = Number(step.value), j = view.j;
+  // Only the executed prefix has matching simulator frames. Hold the last
+  // available frame for the remainder (short final chunks included).
+  const runs = plans[task].runs.filter(r => r[1] === j &&
+    (['act','intro','goal'].includes(r[3]) || (r[3] === 'build' && r[4] === cases[task].k)));
+  const run = runs.find(r => r[2] >= i) || runs.at(-1);
+  playAt((run[0]+0.25)/FPS,false,i);
+});
+$('#plot').addEventListener('click', event => {
+  const svg = $('#plot');
+  const p = new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const distances = view.points.map(([x,y]) => Math.hypot(x-p.x,y-p.y));
+  const closest = Math.min(...distances);
+  if (closest > 22) return;
+  step.value = distances.indexOf(closest);
+  step.dispatchEvent(new Event('input'));
+});
 $('#task-results').addEventListener('click', () => {
   metric.selectedIndex = cases[task].metric;
   showResults();
 });
-showPlan();
+prepareTrace();
 loadLinkedRollout();
 
 // Decorative curves echo the two fixed endpoints of a bridge.
