@@ -3,16 +3,16 @@ const $ = selector => document.querySelector(selector);
 const film = $('#film');
 const cases = {
   'cube-triple-8': {
-    name: 'Cube Triple', task: 2, seed: 0, k: 40, n: 8, t: 0.25,
+    metric: 5, name: 'Cube Triple', task: 2, seed: 0, k: 40, n: 8, t: 0.25,
     caption: $('#takeaway').textContent, note: $('#sampling').textContent
   },
   'antmaze-large-3': {
-    name: 'AntMaze Large', task: 3, seed: 0, k: 25, n: 16, t: 0.5, offset: -20 / 24,
+    metric: 2, name: 'AntMaze Large', task: 3, seed: 0, k: 25, n: 16, t: 0.5, offset: -20 / 24,
     caption: 'The ant moves right along the upper corridor before turning down toward the lower half of the maze.',
     note: 'The pink marker shows the goal. The plot follows the torso and adjusts its scale to keep the candidates in view.'
   },
   'puzzle-4x4': {
-    name: 'Puzzle 4×4', task: 3, seed: 0, k: 25, n: 32, t: 1, offset: 40 / 24,
+    metric: 7, name: 'Puzzle 4×4', task: 3, seed: 0, k: 25, n: 32, t: 1, offset: 40 / 24,
     caption: 'Watch the gripper dip below the dashed line to press a button. Eight presses turn the board into a checkerboard.',
     note: 'Each press flips the button and its horizontal and vertical neighbors. White rings mark the buttons that just changed.'
   }
@@ -75,9 +75,10 @@ function switchFilm() {
   film.setAttribute('aria-label', item.name + ', task ' + item.task + ', N = ' + item.n);
   $('#direct').href = film.src;
   $('#takeaway').textContent = item.caption;
-  $('#setup').textContent = item.name + ' · Task ' + item.task + ' · PBF · Seed ' + item.seed +
+  $('#setup').textContent = item.name + ' · Task ' + item.task + ' · PathBridger-Flow (PBF) · Seed ' + item.seed +
     ' · 1M updates · K = ' + item.k + ' · N = ' + item.n + ' · T = ' + item.t;
   $('#sampling').textContent = item.note;
+  showPlan();
   if (resume) playAt(0);
   else showPoster();
 }
@@ -97,7 +98,6 @@ function loadLinkedRollout() {
   switchFilm();
   $('#demo').scrollIntoView({behavior: 'instant'});
 }
-loadLinkedRollout();
 window.addEventListener('hashchange', loadLinkedRollout);
 $('.chapters').addEventListener('click', event => {
   const { time } = event.target.dataset;
@@ -152,7 +152,84 @@ $('#copy').addEventListener('click', async () => {
   }
 });
 
-// The curves at the title are decorative, independent of the checkpoint traces.
+// The slider compares two predictions at the same step (paper, Eq. 21).
+// The dashed segment has a nonuniform time schedule, alpha = (i/K)^0.8.
+const step = $('#step');
+const traceTask = $('#trace-task');
+for (const [key,item] of Object.entries(cases)) {
+  traceTask.add(new Option(item.name,key));
+}
+traceTask.addEventListener('change', () => {
+  task = traceTask.value;
+  film.pause();
+  history.replaceState(null, '', '#method');
+  switchFilm();
+});
+function showPlan() {
+  if (typeof plans === 'undefined') return;
+  const {path, plan, candidate} = plans[task];
+  const item = cases[task];
+  const ant = task === 'antmaze-large-3';
+  const k = path.length - 1;
+  const xs = path.map(p => p[0]), ys = path.map(p => p[1]);
+  const xmin = Math.min(...xs), xmax = Math.max(...xs);
+  const ymin = Math.min(...ys), ymax = Math.max(...ys);
+  const scale = Math.min(320 / (xmax - xmin), 169 / (ymax - ymin));
+  const project = ([x,y]) => [212 + (x - (xmax + xmin) / 2) * scale, 120 - (y - (ymax + ymin) / 2) * scale];
+  const points = path.map(project);
+  const stroke = (id, list) => $(id).setAttribute('d', 'M' + list.join('L'));
+  function position(node, [x,y], label = false) {
+    node.setAttribute(label ? 'x' : 'cx', x);
+    node.setAttribute(label ? 'y' : 'cy', label ? y + (y < 120 ? -14 : 24) : y);
+    if (label) node.setAttribute('text-anchor','middle');
+  }
+  traceTask.value = task;
+  $('#projection').textContent = ant ? 'Torso position (XY).' : 'Gripper position (YZ).';
+  $('#trace-plan').textContent = 'Plan ' + plan + ' · Subgoal #' + String(candidate).padStart(2,'0');
+  $('#plot-desc').textContent = item.name + '. ' + (ant ? 'Torso position in the XY plane.' : 'Gripper position in the YZ plane.') +
+    ' The straight path and learned bridge share both endpoints. ' + item.caption;
+  stroke('#linear', [points[0],points[k]]);
+  stroke('#learned', points);
+  stroke('#prefix', points.slice(0,6));
+  // Keep the label to the left of the descending gripper on Puzzle.
+  const [x0,y0] = points[0];
+  position($('#origin'), task === 'puzzle-4x4' ? [x0-44,y0] : points[0], true);
+  position($('#endpoint'), points[k], true);
+  $('#samples').replaceChildren(...points.map((p,i) => {
+    const dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot.setAttribute('r', i === 0 || i === k ? 5 : i <= 5 ? 3 : 2.2);
+    dot.setAttribute('fill', i === 0 || i === k ? 'white' : i <= 5 ? '#2cebc5' : '#b9a7ff');
+    position(dot, p);
+    return dot;
+  }));
+  step.max = k;
+  step.value = 5;
+  step.oninput = () => {
+    const i = Number(step.value);
+    const ref = path[0].map((v,j) => v + (path[k][j] - v) * (i / k) ** 0.8);
+    const delta = Math.hypot(ref[0] - path[i][0],ref[1] - path[i][1]);
+    const distance = delta.toFixed(ant ? 2 : 1) + (ant ? ' maze units' : ' cm') + ' apart';
+    stroke('#separation', [points[i],project(ref)]);
+    position($('#reference'),project(ref));
+    position($('#prediction'),points[i]);
+    $('#prediction').setAttribute('fill',i <= 5 ? '#2cebc5' : '#b9a7ff');
+    $('#current').textContent = i + ' / ' + k;
+    $('#distance').textContent = distance;
+    step.setAttribute('aria-valuetext','Step ' + i + ' of ' + k + ', ' + distance);
+  };
+  step.oninput();
+  $('#explorer').hidden = false;
+  $('.demo-links').hidden = false;
+  $('#task-results').textContent = item.name + ' results ↓';
+}
+$('#task-results').addEventListener('click', () => {
+  metric.selectedIndex = cases[task].metric;
+  showResults();
+});
+showPlan();
+loadLinkedRollout();
+
+// Decorative curves echo the two fixed endpoints of a bridge.
 for (let i = 0; i < 27; i++) {
   const path = document.createElementNS('http://www.w3.org/2000/svg','path');
   const y = 61 + 5.2*i;

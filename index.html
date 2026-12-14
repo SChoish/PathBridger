@@ -3,8 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PathBridger | Subgoal Bridges for Offline Goal-Conditioned Reinforcement Learning</title>
+  <title>PathBridger · AAAI-27 | Subgoal Bridges for Offline Goal-Conditioned Reinforcement Learning</title>
   <meta name="description" content="PathBridger builds a path of states toward a subgoal and converts the first five transitions into actions. Explore the method and OGBench experiments from Hanyang University.">
+  <link rel="canonical" href="https://schoish.github.io/PathBridger/">
+  <meta property="og:title" content="PathBridger · AAAI-27">
+  <meta property="og:description" content="How can an agent reach a subgoal? Explore three checkpoint rollouts and compare the learned bridge with a straight path.">
+  <meta property="og:url" content="https://schoish.github.io/PathBridger/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://schoish.github.io/PathBridger/assets/rollouts/cube-triple-8.png">
+  <meta property="og:image:alt" content="A robot lifts a cube along a learned path. The plot compares the bridge with a straight line.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="citation_pdf_url" content="https://schoish.github.io/PathBridger/PB_Arxiv.pdf">
   <meta name="citation_title" content="PathBridger: Subgoal Bridges for Offline Goal-Conditioned Reinforcement Learning">
   <meta name="citation_author" content="Choi, Soohyun">
   <meta name="citation_author" content="Cho, Seonvin">
@@ -12,8 +21,9 @@
   <meta name="citation_arxiv_id" content="2608.29061">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" as="font" href="assets/inter-latin-wght-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="page.css?v=puzzle">
-  <script src="page.js?v=puzzle" defer></script>
+  <link rel="stylesheet" href="page.css?v=aaai27">
+  <script src="plans.js?v=aaai27" defer></script>
+  <script src="page.js?v=aaai27" defer></script>
 </head>
 <body id="top">
   <header>
@@ -30,6 +40,7 @@
         </defs>
         <g id="curves" fill="none" stroke="url(#fade)"></g>
       </svg>
+      <a class="venue" href="https://aaai.org/conference/aaai/aaai-27/" aria-label="AAAI-27, the 41st AAAI Conference on Artificial Intelligence">AAAI-27</a>
       <h1>Path<span>Bridger</span><small>Subgoal Bridges for Offline <span class="term">Goal-Conditioned</span> Reinforcement&nbsp;Learning</small></h1>
       <div class="authors"><span>Soohyun Choi<sup>*</sup></span> <span>Seonvin Cho<sup>*</sup></span> <span>Songnam Hong</span></div>
       <p class="affiliation">Department of Electronic Engineering, Hanyang University</p>
@@ -50,11 +61,29 @@
       </div>
     </div>
     <section id="demo" class="wrap" aria-label="Policy demonstrations">
+      <div class="demo-intro">
+        <h2>See the policy in action</h2>
+        <p>PathBridger learns a path to each subgoal and turns the first five transitions into actions.</p>
+      </div>
       <div class="switches" hidden>
         <div class="tasks" role="group" aria-label="Choose a rollout">
-          <button data-task="cube-triple-8" aria-pressed="true">Cube Triple<small><span>Task 2 · </span>8 candidates</small></button>
-          <button data-task="antmaze-large-3" aria-pressed="false">AntMaze Large<small><span>Task 3 · </span>16 candidates</small></button>
-          <button data-task="puzzle-4x4" aria-pressed="false">Puzzle 4×4<small><span>Task 3 · </span>32 candidates</small></button>
+          <button data-task="cube-triple-8" aria-pressed="true" aria-controls="film">
+            <svg viewBox="0 0 44 44" aria-hidden="true"><g stroke="#fff" stroke-width="1.2" stroke-linejoin="round">
+                <path fill="#f3ad41" d="m2 23 10-5 10 5v12l-10 5-10-5z"/><path fill="#ffcd60" d="m2 23 10-5 10 5-10 5z"/><path fill="#c98021" d="m12 28 10-5v12l-10 5z"/>
+                <path fill="#568cf4" d="m22 23 10-5 10 5v12l-10 5-10-5z"/><path fill="#90bbff" d="m22 23 10-5 10 5-10 5z"/><path fill="#325fcc" d="m32 28 10-5v12l-10 5z"/>
+                <path fill="#fa655b" d="m12 7 10-5 10 5v12l-10 5-10-5z"/><path fill="#ff9988" d="m12 7 10-5 10 5-10 5z"/><path fill="#d34241" d="m22 12 10-5v12l-10 5z"/>
+              </g></svg>
+            <span>Cube Triple<small><span>Task 2 · </span>8 candidates</small></span>
+          </button>
+          <button data-task="antmaze-large-3" aria-pressed="false" aria-controls="film">
+            <svg viewBox="0 0 44 44" aria-hidden="true"><g fill="none" stroke="#5d7198" stroke-width="3.5" stroke-linejoin="round"><path d="M3 15V3h38v38H3V25h10V13h17v9h11M22 41V23m0 8h10"/></g>
+              <path d="M5 33h12V19q0-11 10-11h7" fill="none" stroke="#4376f5" stroke-width="2.5"/><circle cx="5" cy="33" r="4" fill="#3364e9"/><circle cx="34" cy="8" r="4" fill="#f77871"/></svg>
+            <span>AntMaze Large<small><span>Task 3 · </span>16 candidates</small></span>
+          </button>
+          <button data-task="puzzle-4x4" aria-pressed="false" aria-controls="film">
+            <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="6" cy="6" r="4.25" fill="#ff756b"/><circle cx="16.6" cy="6" r="4.25" fill="#5188e8"/><circle cx="27.2" cy="6" r="4.25" fill="#ff756b"/><circle cx="37.8" cy="6" r="4.25" fill="#5188e8"/><circle cx="6" cy="16.6" r="4.25" fill="#5188e8"/><circle cx="16.6" cy="16.6" r="4.25" fill="#ff756b"/><circle cx="27.2" cy="16.6" r="4.25" fill="#5188e8"/><circle cx="37.8" cy="16.6" r="4.25" fill="#ff756b"/><circle cx="6" cy="27.2" r="4.25" fill="#ff756b"/><circle cx="16.6" cy="27.2" r="4.25" fill="#5188e8"/><circle cx="27.2" cy="27.2" r="4.25" fill="#ff756b"/><circle cx="37.8" cy="27.2" r="4.25" fill="#5188e8"/><circle cx="6" cy="37.8" r="4.25" fill="#5188e8"/><circle cx="16.6" cy="37.8" r="4.25" fill="#ff756b"/><circle cx="27.2" cy="37.8" r="4.25" fill="#5188e8"/><circle cx="37.8" cy="37.8" r="4.25" fill="#ff756b"/></svg>
+            <span>Puzzle 4×4<small><span>Task 3 · </span>32 candidates</small></span>
+          </button>
         </div>
       </div>
       <figure>
@@ -72,35 +101,62 @@
         </div>
         <figcaption id="demo-caption" aria-live="polite">
           <p id="takeaway">The gripper lifts the red cube before moving it across the table. The dashed line connects the same endpoints directly.</p>
-          <p id="setup">Cube Triple · Task 2 · PBF · Seed 0 · 1M updates · K = 40 · N = 8 · T = 0.25</p>
-          <p id="sampling">This demonstration uses eight candidates to show how the policy ranks subgoals. The default Cube Triple policy proposes one.</p>
+          <div class="demo-links" hidden><a href="#method" id="inspect">Inspect this bridge ↓</a><a href="#results" id="task-results">Task results ↓</a></div>
+          <p id="setup">Cube Triple · Task 2 · PathBridger-Flow (PBF) · Seed 0 · 1M updates · K = 40 · N = 8 · T = 0.25</p>
+          <p id="sampling">This example uses eight candidates to show how the policy ranks them. The default Cube Triple configuration proposes one.</p>
         </figcaption>
         <noscript>
           <p>More rollouts &nbsp; <a href="assets/rollouts/antmaze-large-3.mp4">AntMaze Large</a> · <a href="assets/rollouts/puzzle-4x4.mp4">Puzzle 4×4</a></p>
         </noscript>
       </figure>
+      <details>
+        <summary>How to read the rollouts</summary>
+        <p>These videos show selected successful episodes of PathBridger-Flow (PBF). We project the gripper position onto the YZ plane for Cube and Puzzle, and the torso position onto the XY plane for AntMaze. Scoring uses the full state. Candidates can overlap in the projection.</p>
+        <p>The coral dashed line is a geometric reference. The policy uses the learned bridge, shown in purple with the first five transitions in mint. Gold traces the observed motion. The rest of the prediction can change when the agent replans.</p>
+        <p>Each bar shows a candidate’s score relative to the highest score at that decision. The interactive plot uses the paper’s <a href="PB_Arxiv.pdf#page=9">interpolation schedule</a> to place the reference point on the dashed line.</p>
+      </details>
     </section>
     <section id="method" class="wrap article">
       <div class="eyebrow">Method</div>
-      <h2>How does an agent reach a subgoal?</h2>
-      <p class="lead">A subgoal tells a robot where to go. To move a cube across a table, the robot also needs to know when to lift it and when to lower it. PathBridger learns that motion as a sequence of states from offline trajectories.</p>
-      <ol class="steps">
-        <li><h3>Select a subgoal</h3><p>The policy proposes states <i>K</i> steps ahead. It ranks each candidate <i>z</i> by how easy it is to reach from the current state <i>s</i> and how well it leads to the final goal <i>g</i>.</p>
-          <div class="equation">V(s, z) × V(z, g)</div></li>
-        <li><h3>Build a bridge</h3><p>Starting from a straight path, a network adjusts the intermediate states while keeping both endpoints fixed. The predicted path can curve around a corner or rise above a table.</p></li>
-        <li><h3>Act and replan</h3><p>An inverse dynamics model converts each of the first five state transitions into an action. After the agent takes those actions, it observes its new state and plans again.</p></li>
-      </ol>
+      <h2>What happens between two states?</h2>
+      <p class="lead">A subgoal can tell a robot where to put a cube. Moving it there may require lifting it first. PathBridger learns the intermediate motion from recorded trajectories.</p>
+      <div class="walkthrough">
+        <ol class="steps">
+          <li><h3>Select a subgoal</h3><p>The policy samples candidates <i>z</i> for the state <i>K</i> steps ahead. It picks the one that maximizes <span class="equation">V(s, z) × V(z, g)</span>. The two values measure how readily the agent can reach <i>z</i> from <i>s</i> and then reach the goal <i>g</i> from <i>z</i>.</p></li>
+          <li><h3>Build a bridge</h3><p>A network predicts how to adjust each point on a straight path. Both endpoints stay fixed. Training uses the first five transitions of each recorded segment to supervise the bridge.</p></li>
+          <li><h3>Act and replan</h3><p>An inverse dynamics model maps each of the first five predicted transitions to an action. After executing those actions, the agent plans again from its observed state.</p></li>
+        </ol>
+        <div id="explorer" hidden>
+          <div class="trace-head"><select id="trace-task" aria-label="Choose an example for the plot and video"></select><span id="trace-plan"></span></div>
+          <div class="trace-plot">
+            <svg viewBox="0 0 424 240" id="plot" role="img" aria-labelledby="plot-desc">
+              <desc id="plot-desc"></desc>
+              <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#273954"/></pattern></defs>
+              <rect width="424" height="240" fill="url(#grid)"/>
+              <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path id="linear" stroke="#ff9487" stroke-width="2.4" stroke-dasharray="5 6"/>
+                <path id="learned" stroke="#b9a7ff" stroke-width="3"/>
+                <path id="prefix" stroke="#2cebc5" stroke-width="4"/>
+                <path id="separation" stroke="#f1f6ff" stroke-dasharray="2 4" stroke-width="1.6"/>
+              </g>
+              <g id="samples"></g>
+              <g fill="white" font-size="14" font-weight="560"><text id="origin">Start</text><text id="endpoint">Subgoal</text></g>
+              <circle id="reference" r="5" fill="#ff9487" stroke="#11223b" stroke-width="2"/>
+              <circle id="prediction" r="6" stroke="white" stroke-width="2.5"/>
+            </svg>
+            <div class="legend"><span>Linear</span><span>Bridge</span><span>First 5</span></div>
+          </div>
+          <label for="step"><span>Step <output id="current" for="step"></output></span><span id="distance"></span></label>
+          <input id="step" type="range" min="0" max="40" value="5" step="1" aria-describedby="trace-hint">
+          <p id="trace-hint"><span id="projection"></span> Drag to compare the two paths at the same step. The gap measures distance in this view.</p>
+        </div>
+      </div>
       <p class="variant-note"><b>PathBridger-Flow (PBF)</b> proposes subgoals with a rectified flow. <b>PathBridger-Gaussian (PBG)</b> uses a diagonal Gaussian. Both use the same bridge and action decoding procedure.</p>
       <details>
         <summary>Policy architecture <span>Figure 1</span></summary>
         <a class="diagram" href="assets/bridge-policy.jpg"><img src="assets/bridge-policy.jpg" width="3309" height="1915" loading="lazy" alt="The current state and goal feed a subgoal estimator. A bridge connects the current state to that subgoal, and inverse dynamics maps its prefix to an action sequence."></a>
       </details>
-      <details>
-        <summary>How to read the rollouts</summary>
-        <p>The videos show selected successful PBF episodes. We project the gripper position onto the YZ plane for Cube and Puzzle, and the torso position onto the XY plane for AntMaze. Scoring uses the full state. Candidates can overlap in the projection.</p>
-        <p>The coral dashed line is a geometric reference. The policy uses the learned bridge, shown in purple with the first five transitions in mint. Gold traces the observed motion. The rest of the prediction can change when the agent replans.</p>
-        <p>Each bar shows a candidate’s score relative to the highest score at that decision.</p>
-      </details>
+
     </section>
     <section class="wrap article" id="results">
       <div class="eyebrow">Results</div>
@@ -121,13 +177,22 @@
       </div>
       <p class="small">Each task score averages four seeds. Each seed averages the 800k, 900k and 1M checkpoints. <a href="PB_Arxiv.pdf#page=6">Table 1</a> reports the complete comparison. See the <a href="https://github.com/SChoish/PathBridger/blob/main/experiments/README.md">experiment guide</a> for the evaluation settings.</p>
       <h3 class="question">How much does the bridge contribute?</h3>
-      <p>HTVL passes the selected endpoint directly to a low-level actor. With flow proposals, replacing that actor with the bridge and inverse dynamics increased average success from <b>51.8% to 82.9%</b>. With Gaussian proposals, the corresponding scores were <b>46.2% and 60.7%</b>.</p>
+      <p>HTVL gives the subgoal directly to a low-level actor. With the same type of subgoal proposer, using a bridge and inverse dynamics raised average success by 31.1 percentage points for flow and 14.5 for Gaussian proposals.</p>
+      <table class="ablation">
+        <caption>Mean success across eight tasks</caption>
+        <thead><tr><th scope="col">Proposals</th><th scope="col">Endpoint actor</th><th scope="col">Bridge + inverse dynamics</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Flow</th><td>HTVL-F <b>51.8%</b></td><td>PBF <b>82.9%</b></td></tr>
+          <tr><th scope="row">Gaussian</th><td>HTVL-G <b>46.2%</b></td><td>PBG <b>60.7%</b></td></tr>
+        </tbody>
+      </table>
       <h3 class="question">Where does subgoal selection still struggle?</h3>
       <p>On Puzzle, PBG reached <b>98.7%</b> success on both board sizes when given the correct next board state as its subgoal. When it received that same state as a goal and had to choose its own subgoal, success fell to 40.0% on 3×3 and 52.0% on 4×4. This separate diagnostic used two seeds. <a href="PB_Arxiv.pdf#page=7">See Table 3.</a></p>
     </section>
     <section class="wrap article" id="citation">
       <div class="eyebrow">Citation</div>
       <div class="cite-head"><h2>BibTeX</h2><div><a download href="PathBridger.bib">Download .bib</a><button id="copy" hidden>Copy BibTeX</button></div></div>
+      <p class="small">Citation for the <a href="https://arxiv.org/abs/2608.29061">arXiv version</a>.</p>
       <pre><code id="bib">@article{choi2026pathbridger,
   title   = {PathBridger: Subgoal Bridges for Offline Goal-Conditioned Reinforcement Learning},
   author  = {Choi, Soohyun and Cho, Seonvin and Hong, Songnam},
