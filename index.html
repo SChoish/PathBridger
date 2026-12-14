@@ -21,9 +21,9 @@
   <meta name="citation_arxiv_id" content="2608.29061">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" as="font" href="assets/inter-latin-wght-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="page.css?v=sync1">
+  <link rel="stylesheet" href="page.css?v=gallery1">
   <script src="plans.js?v=sync1" defer></script>
-  <script src="page.js?v=sync1" defer></script>
+  <script src="page.js?v=gallery1" defer></script>
 </head>
 <body id="top">
   <header>
@@ -65,56 +65,53 @@
         <h2>See the policy in action</h2>
         <p>PathBridger learns a path to each subgoal and turns the first five transitions into actions.</p>
       </div>
-      <div class="switches" hidden>
-        <div class="tasks" role="group" aria-label="Choose a rollout">
-          <button data-task="cube-triple-8" aria-pressed="true" aria-controls="film">
-            <svg viewBox="0 0 44 44" aria-hidden="true"><g stroke="#fff" stroke-width="1.2" stroke-linejoin="round">
-                <path fill="#f3ad41" d="m2 23 10-5 10 5v12l-10 5-10-5z"/><path fill="#ffcd60" d="m2 23 10-5 10 5-10 5z"/><path fill="#c98021" d="m12 28 10-5v12l-10 5z"/>
-                <path fill="#568cf4" d="m22 23 10-5 10 5v12l-10 5-10-5z"/><path fill="#90bbff" d="m22 23 10-5 10 5-10 5z"/><path fill="#325fcc" d="m32 28 10-5v12l-10 5z"/>
-                <path fill="#fa655b" d="m12 7 10-5 10 5v12l-10 5-10-5z"/><path fill="#ff9988" d="m12 7 10-5 10 5-10 5z"/><path fill="#d34241" d="m22 12 10-5v12l-10 5z"/>
-              </g></svg>
-            <span>Cube Triple<small><span>Task 2 · </span>8 candidates</small></span>
-          </button>
-          <button data-task="antmaze-large-3" aria-pressed="false" aria-controls="film">
-            <svg viewBox="0 0 44 44" aria-hidden="true">
-              <path d="M2 2H42V42H2Z M2 24H8 M9 16H15V29 M10 34V42 M29 2V16H35 M42 24H29V28"
-                    fill="none" stroke="#5d7198" stroke-width="3.2" stroke-linejoin="round"/>
-              <path d="M9 9H19Q22 9 22 12V32Q22 35 25 35H35"
-                    fill="none" stroke="#3467ec" stroke-width="3"/>
-              <circle cx="9" cy="9" r="3.6" fill="#2657db"/>
-              <circle cx="35" cy="35" r="3.6" fill="#fa695d"/>
-            </svg>
-            <span>AntMaze Large<small><span>Task 3 · </span>16 candidates</small></span>
-          </button>
-          <button data-task="puzzle-4x4" aria-pressed="false" aria-controls="film">
-            <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="6" cy="6" r="4.25" fill="#ff756b"/><circle cx="16.6" cy="6" r="4.25" fill="#5188e8"/><circle cx="27.2" cy="6" r="4.25" fill="#ff756b"/><circle cx="37.8" cy="6" r="4.25" fill="#5188e8"/><circle cx="6" cy="16.6" r="4.25" fill="#5188e8"/><circle cx="16.6" cy="16.6" r="4.25" fill="#ff756b"/><circle cx="27.2" cy="16.6" r="4.25" fill="#5188e8"/><circle cx="37.8" cy="16.6" r="4.25" fill="#ff756b"/><circle cx="6" cy="27.2" r="4.25" fill="#ff756b"/><circle cx="16.6" cy="27.2" r="4.25" fill="#5188e8"/><circle cx="27.2" cy="27.2" r="4.25" fill="#ff756b"/><circle cx="37.8" cy="27.2" r="4.25" fill="#5188e8"/><circle cx="6" cy="37.8" r="4.25" fill="#5188e8"/><circle cx="16.6" cy="37.8" r="4.25" fill="#ff756b"/><circle cx="27.2" cy="37.8" r="4.25" fill="#5188e8"/><circle cx="37.8" cy="37.8" r="4.25" fill="#ff756b"/></svg>
-            <span>Puzzle 4×4<small><span>Task 3 · </span>32 candidates</small></span>
-          </button>
-        </div>
+      <div class="reels">
+        <a data-task="cube-triple-8" href="assets/rollouts/cube-triple-8.mp4" aria-controls="detail" aria-expanded="false">
+          <video width="640" height="480" muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture
+            src="assets/previews/cube-triple-8.mp4" style="background-image:url(assets/rollouts/cube-triple-8.png)"></video>
+          <span class="caption"><span><b>Cube Triple</b><small>Lift and place the cube</small></span><span class="arrow" aria-hidden="true">↗</span></span>
+        </a>
+        <a data-task="antmaze-large-3" href="assets/rollouts/antmaze-large-3.mp4" aria-controls="detail" aria-expanded="false">
+          <video width="640" height="480" muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture
+            src="assets/previews/antmaze-large-3.mp4" style="background-image:url(assets/rollouts/antmaze-large-3.png)"></video>
+          <span class="caption"><span><b>AntMaze Large</b><small>Turn the corner</small></span><span class="arrow" aria-hidden="true">↗</span></span>
+        </a>
+        <a data-task="puzzle-4x4" href="assets/rollouts/puzzle-4x4.mp4" aria-controls="detail" aria-expanded="false">
+          <video width="640" height="480" muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture
+            src="assets/previews/puzzle-4x4.mp4" style="background-image:url(assets/rollouts/puzzle-4x4.png)"></video>
+          <span class="caption"><span><b>Puzzle 4×4</b><small>Press to flip adjacent buttons</small></span><span class="arrow" aria-hidden="true">↗</span></span>
+        </a>
       </div>
-      <figure>
-        <div class="screen">
-          <video id="film" controls playsinline muted preload="none" width="1600" height="900" poster="assets/rollouts/cube-triple-8.png" src="assets/rollouts/cube-triple-8.mp4" aria-label="Cube Triple, eight candidates" aria-describedby="demo-caption"></video>
-          <button id="start" hidden><span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M2 1v12l11-6z"/></svg>Play demo</span></button>
+      <div class="gallery-controls">
+        <span>Selected PBF rollouts · OGBench</span>
+        <button id="previews" hidden>Pause previews</button>
+      </div>
+      <div id="detail" hidden>
+        <div class="detail-head">
+          <h3 id="detail-name">Cube Triple</h3>
+          <button id="close-detail" aria-controls="detail">↑ All demos</button>
         </div>
-        <div class="chapters" hidden>
-          <span>Jump to</span>
-          <button data-time="4">Subgoal</button>
-          <button data-time="8.3">Bridge</button>
-          <button data-time="10.94">Execution</button>
-          <button data-time="14.3">Rollout</button>
-          <a id="direct" href="assets/rollouts/cube-triple-8.mp4" download>Download MP4 ↓</a>
-        </div>
-        <figcaption id="demo-caption" aria-live="polite">
-          <p id="takeaway">The gripper lifts the red cube before moving it across the table. The dashed line connects the same endpoints directly.</p>
-          <div class="demo-links" hidden><a href="#explorer" id="inspect">Explore synced paths ↓</a><a href="#results" id="task-results">Task results ↓</a></div>
-          <p id="setup">Cube Triple · Task 2 · PathBridger-Flow (PBF) · Seed 0 · 1M updates · K = 40 · N = 8 · T = 0.25</p>
-          <p id="sampling">This example uses eight candidates to show how the policy ranks them. The default Cube Triple configuration proposes one.</p>
-        </figcaption>
-        <noscript>
-          <p>More rollouts &nbsp; <a href="assets/rollouts/antmaze-large-3.mp4">AntMaze Large</a> · <a href="assets/rollouts/puzzle-4x4.mp4">Puzzle 4×4</a></p>
-        </noscript>
-      </figure>
+        <figure>
+          <div class="screen">
+            <video id="film" controls playsinline muted preload="none" width="1600" height="900" poster="assets/rollouts/cube-triple-8.png" src="assets/rollouts/cube-triple-8.mp4" aria-label="Cube Triple, eight candidates" aria-describedby="demo-caption"></video>
+            <button id="start" hidden><span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M2 1v12l11-6z"/></svg>Play demo</span></button>
+          </div>
+          <div class="chapters" hidden>
+            <span>Jump to</span>
+            <button data-time="4">Subgoal</button>
+            <button data-time="8.3">Bridge</button>
+            <button data-time="10.94">Execution</button>
+            <button data-time="14.3">Rollout</button>
+            <a id="direct" href="assets/rollouts/cube-triple-8.mp4" download>Download MP4 ↓</a>
+          </div>
+          <figcaption id="demo-caption" aria-live="polite">
+            <p id="takeaway">The gripper lifts the red cube before moving it across the table. The dashed line connects the same endpoints directly.</p>
+            <div class="demo-links" hidden><a href="#explorer" id="inspect">Explore synced paths ↓</a><a href="#results" id="task-results">Task results ↓</a></div>
+            <p id="setup">Cube Triple · Task 2 · PathBridger-Flow (PBF) · Seed 0 · 1M updates · K = 40 · N = 8 · T = 0.25</p>
+            <p id="sampling">This example uses eight candidates to show how the policy ranks them. The default Cube Triple configuration proposes one.</p>
+          </figcaption>
+        </figure>
+      </div>
       <details>
         <summary>How to read the rollouts</summary>
         <p>These videos show selected successful episodes of PathBridger-Flow (PBF). We project the gripper position onto the YZ plane for Cube and Puzzle, and the torso position onto the XY plane for AntMaze. Scoring uses the full state. Candidates can overlap in the projection.</p>

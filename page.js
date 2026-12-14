@@ -70,11 +70,10 @@ async function playAt(time, autoplay=true, planStep=null) {
   }
 }
 start.addEventListener('click', () => playAt(0));
-function switchFilm() {
+function switchFilm(resume = !film.paused) {
   const item = cases[task];
   const path = 'assets/rollouts/' + task;
-  const resume = !film.paused;
-  document.querySelectorAll('[data-task]').forEach(b => b.setAttribute('aria-pressed', b.dataset.task === task));
+  updateDetail();
   requestId++;
   film.pause();
   if (localVideo) URL.revokeObjectURL(localVideo);
@@ -92,21 +91,90 @@ function switchFilm() {
   prepareTrace();
   if (resume) playAt(0);
 }
-$('.switches').hidden = false;
 $('.chapters').hidden = false;
-$('.switches').addEventListener('click', event => {
-  const button = event.target.closest('button');
-  if (!button || button.getAttribute('aria-pressed') === 'true') return;
-  task = button.dataset.task;
-  history.replaceState(null, '', '#' + task);
-  switchFilm();
+const detail = $('#detail');
+const cards = [...document.querySelectorAll('[data-task]')];
+const previews = cards.map(card => card.querySelector('video'));
+const previewButton = $('#previews');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let previewsEnabled = !reducedMotion.matches;
+let galleryVisible = !location.hash || ['#demo','#top'].includes(location.hash);
+function updatePreviews() {
+  previewButton.textContent = previewsEnabled ? 'Pause previews' : 'Play previews';
+  const play = previewsEnabled && galleryVisible && !document.hidden;
+  for (const video of previews) {
+    if (!play) video.pause();
+    else video.play().catch(error => {
+      if (error.name === 'NotAllowedError' && previewsEnabled) {
+        previewsEnabled = false;
+        updatePreviews();
+      }
+    });
+  }
+}
+previewButton.hidden = false;
+previewButton.addEventListener('click', () => {
+  previewsEnabled = !previewsEnabled;
+  updatePreviews();
+});
+document.addEventListener('visibilitychange', updatePreviews);
+reducedMotion.addEventListener('change', () => {
+  previewsEnabled = !reducedMotion.matches;
+  updatePreviews();
+});
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    galleryVisible = entry.isIntersecting;
+    updatePreviews();
+  }).observe($('.reels'));
+} else {
+  galleryVisible = true;
+  updatePreviews();
+}
+
+function updateDetail() {
+  $('#detail-name').textContent = cases[task].name + ' · Task ' + cases[task].task;
+  for (const card of cards) {
+    card.setAttribute('aria-expanded', !detail.hidden && card.dataset.task === task);
+  }
+}
+function openDetail(key, play) {
+  task = key;
+  detail.hidden = false;
+  switchFilm(false);
+  detail.scrollIntoView({block:'start',behavior:'instant'});
+  if (play) {
+    playAt(0);
+    film.focus({preventScroll:true});
+  }
+}
+function closeDetail() {
+  if (detail.hidden) return;
+  requestId++;
+  film.pause();
+  detail.hidden = true;
+  updateDetail();
+}
+for (const card of cards) {
+  const key = card.dataset.task;
+  card.href = '#' + key;
+  card.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== card.hash) history.pushState(null, '', card.hash);
+    openDetail(key, true);
+  });
+}
+$('#close-detail').addEventListener('click', () => {
+  closeDetail();
+  history.replaceState(null, '', '#demo');
+  $('#demo').scrollIntoView({behavior:'instant'});
+  cards.find(card => card.dataset.task === task).focus({preventScroll:true});
 });
 function loadLinkedRollout() {
   const key = location.hash.slice(1);
-  if (!Object.hasOwn(cases, key)) return;
-  task = key;
-  switchFilm();
-  $('#demo').scrollIntoView({behavior: 'instant'});
+  if (Object.hasOwn(cases,key)) openDetail(key, false);
+  else if (!key || key === 'demo' || key === 'top') closeDetail();
 }
 window.addEventListener('hashchange', loadLinkedRollout);
 $('.chapters').addEventListener('click', event => {
