@@ -6,10 +6,10 @@ const cases = {
     name: 'Cube Triple', task: 2, seed: 0, k: 40, n: 8, t: 0.25,
     caption: $('#takeaway').textContent, note: $('#sampling').textContent
   },
-  'cube-triple-1': {
-    name: 'Cube Triple', task: 2, seed: 0, k: 40, n: 1, t: 0,
-    caption: 'The straight line stays near the tabletop. The learned bridge first lifts the gripper, then lowers it toward the subgoal.',
-    note: 'The default Cube Triple setting generates one proposal. The lower plot compares gripper height along the two paths.'
+  'antmaze-large-3': {
+    name: 'AntMaze Large', task: 3, seed: 0, k: 25, n: 16, t: 0.5, offset: -20 / 24,
+    caption: 'The ant moves right along the upper corridor before turning down toward the lower half of the maze.',
+    note: 'The same checkpoint as Task 1 now faces a different start and goal. The marker in pink shows the final goal.'
   },
   'cube-double': {
     name: 'Cube Double', task: 2, seed: 1, k: 40, n: 8, t: 0.25,
@@ -22,7 +22,7 @@ const cases = {
     note: 'The inset follows the torso. Its scale changes to keep the proposed subgoals in view.'
   }
 };
-let task = 'cube-triple', candidates = '8';
+let task = 'cube-triple-8';
 const start = $('#start');
 let localVideo;
 let requestId = 0;
@@ -66,14 +66,10 @@ async function playAt(time) {
 }
 start.addEventListener('click', () => playAt(0));
 function switchFilm() {
-  const triple = task === 'cube-triple';
-  const key = triple ? task + '-' + candidates : task;
-  const item = cases[key];
-  const path = 'assets/rollouts/' + key;
+  const item = cases[task];
+  const path = 'assets/rollouts/' + task;
   const resume = !film.paused;
-  $('.variants').hidden = !triple;
   document.querySelectorAll('[data-task]').forEach(b => b.setAttribute('aria-pressed', b.dataset.task === task));
-  document.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === candidates));
   requestId++;
   film.pause();
   if (localVideo) URL.revokeObjectURL(localVideo);
@@ -81,7 +77,7 @@ function switchFilm() {
   film.preload = 'none';
   film.poster = path + '.png';
   film.src = path + '.mp4';
-  film.setAttribute('aria-label', item.name + ', N = ' + item.n);
+  film.setAttribute('aria-label', item.name + ', task ' + item.task + ', N = ' + item.n);
   $('#direct').href = film.src;
   $('#takeaway').textContent = item.caption;
   $('#setup').textContent = item.name + ' · Task ' + item.task + ' · PBF · Seed ' + item.seed +
@@ -95,14 +91,23 @@ $('.chapters').hidden = false;
 $('.switches').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.getAttribute('aria-pressed') === 'true') return;
-  if (button.dataset.task) task = button.dataset.task;
-  if (button.dataset.n) candidates = button.dataset.n;
+  task = button.dataset.task;
+  history.replaceState(null, '', '#' + task);
   switchFilm();
 });
+function loadLinkedRollout() {
+  const key = location.hash.slice(1);
+  if (!Object.hasOwn(cases, key)) return;
+  task = key;
+  switchFilm();
+  $('#demo').scrollIntoView({behavior: 'instant'});
+}
+loadLinkedRollout();
+window.addEventListener('hashchange', loadLinkedRollout);
 $('.chapters').addEventListener('click', event => {
   const { time } = event.target.dataset;
   if (!time) return;
-  playAt(Number(time));
+  playAt(Number(time) + (cases[task].offset || 0));
 });
 
 // Table 1. Each task entry contains [mean, standard deviation] in percentage points.
