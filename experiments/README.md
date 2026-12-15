@@ -1,28 +1,35 @@
 # Reproducing the released state-based experiments
 
-## Scope and provenance
+## arXiv v2 presets
 
-The release supports PBF (flow endpoints) and PBG (Gaussian endpoints) on eight
-state-based OGBench environments. Each of the [16 presets](../configs/) specifies
-the environment, endpoint distribution, and overrides to the [shared defaults](../utils/config.py).
+The 16 [PBF and PBG presets](../configs/) use the environment-specific settings
+in [arXiv v2, Appendix B.2, Tables 5–6](https://arxiv.org/html/2608.29061v2#A2), layered over the
+[shared configuration](../utils/config.py). In particular, PBF Cube-Double uses
+`eval_num_candidates: 1` and `eval_temperature: 0.0` (Table 5).
+PBG Puzzle-3×3 and Puzzle-4×4 inherit the shared endpoint goal-sampling
+probabilities `(0, 0, 1, 0)` from Table 4.
 
-The presets use the reference sampling settings in Table 2 of the camera-ready
-supplement. The archived Table 1 evaluations used different candidate counts in
-six cases. For those evaluations, pass `--config_override=eval_num_candidates=N`
-to `python -m experiments.evaluate` with the archived count from this table.
-The evaluation temperatures agree across both sets of settings.
+These are settings from the manuscript, not a new execution or verification of
+Table 1. To match its aggregation protocol, evaluate four training seeds at
+800k, 900k, and 1M updates, using 50 episodes per goal at each checkpoint.
+Average checkpoints within each seed before computing the mean and standard
+deviation over seeds. The single-checkpoint commands below are examples.
 
-| Method | Environment | Preset N | Archived Table 1 N |
-| --- | --- | ---: | ---: |
-| PBF | AntMaze-Medium | 2 | 8 |
-| PBF | AntMaze-Large | 16 | 32 |
-| PBF | Cube-Double | 2 | 8 |
-| PBF | Puzzle-4×4 | 32 | 16 |
-| PBF | Scene | 16 | 8 |
-| PBG | Puzzle-4×4 | 16 | 32 |
+## Historical settings and provenance
+
+The [initial release](https://github.com/SChoish/PathBridger/tree/8f3df3bb36f17a9d178208c5bae5bbe315707ff1)
+preserves the previous presets and [archived Table 1 evaluation overrides](https://github.com/SChoish/PathBridger/blob/8f3df3bb36f17a9d178208c5bae5bbe315707ff1/experiments/README.md).
+In that release the default PBF Cube-Double preset used `(N,T)=(2,0.25)`,
+the archived evaluation notes documented `(8,0.25)`, and the two PBG Puzzle
+presets used endpoint goal-sampling probabilities `(0, 0.5, 0, 0.5)`.
+Use the pinned release for those training presets; do not mix its settings
+with the v2 evaluation settings when reporting results.
 
 The original result-producing Git SHA is unknown. The PBG Scene training
-settings were reconstructed from its surviving run record.
+settings were reconstructed from its surviving run record. This update does
+not change the training-objective protocol. The `historical-v1` evaluation
+flag controls environment resets, not checkpoint provenance, training
+objectives, or endpoint sampling.
 
 ## Installation
 
