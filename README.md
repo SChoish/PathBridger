@@ -1,5 +1,7 @@
 # PathBridger
 
+**[Project Page & Rollout Demos](https://schoish.github.io/PathBridger/)** · **[Paper (arXiv v2)](https://arxiv.org/abs/2608.29061v2)**
+
 Official implementation of [PathBridger: Subgoal Bridges for Offline Goal-Conditioned Reinforcement Learning](https://arxiv.org/abs/2608.29061).
 
 ![PathBridger architecture](assets/architecture.jpg)
