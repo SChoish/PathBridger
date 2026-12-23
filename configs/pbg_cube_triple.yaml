@@ -1,0 +1,5 @@
+env_name: cube-triple-play-v0
+endpoint_distribution: gaussian
+discount: 0.995
+value_distance_weight_power: 1.0
+eval_temperature: 0.0

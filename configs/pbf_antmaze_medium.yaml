@@ -1,0 +1,4 @@
+env_name: antmaze-medium-navigate-v0
+endpoint_distribution: flow
+eval_num_candidates: 2
+eval_temperature: 0.25
