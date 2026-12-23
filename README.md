@@ -1,6 +1,6 @@
 # PathBridger
 
-**[Project Page & Rollout Demos](https://schoish.github.io/PathBridger/)**
+**AAAI-27 (Oral)** · **[Project Page & Rollout Demos](https://schoish.github.io/PathBridger/)**
 
 Official implementation of [PathBridger: Subgoal Bridges for Offline Goal-Conditioned Reinforcement Learning](https://arxiv.org/abs/2608.29061).
 
